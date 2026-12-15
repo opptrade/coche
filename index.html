@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0a0b0d;--pan:#16181c;--pan2:#1e2126;--line:#2b2f36;--ink:#f5f6f7;--mute:#9aa3ad;--red:#e8251a;--blue:#1f5fd6}
+:root{color-scheme:dark;--bg:#0a0b0d;--pan:#16181c;--pan2:#1e2126;--line:#2b2f36;--ink:#f5f6f7;--mute:#9aa3ad;--red:#e8251a;--amber:#f0a500;--blue:#1f5fd6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.35 Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
@@ -25,7 +25,8 @@ a{color:inherit}
 .mute{color:var(--mute)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
-#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(14px,env(safe-area-inset-left,0px))}
+#app{height:100%;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(14px,env(safe-area-inset-left,0px))}
+#app>*{flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -33,38 +34,51 @@ a{color:inherit}
 <main id="app">
 
 <style>
-#top{display:flex;align-items:center;gap:12px;padding:2px 2px 0}
+#top{display:flex;align-items:center;gap:10px;padding:2px 2px 0}
 #clock{font-size:34px;font-weight:800;line-height:1}
 #date{font-size:13px;margin-top:4px}
 #date::first-letter{text-transform:uppercase}
-#wx{margin-left:auto;text-align:right}
+#wx{margin-left:auto;text-align:right;flex:0 1 auto;min-width:0}
 #wxT{font-size:28px;font-weight:700;line-height:1}
-#wxD{font-size:13px;margin-top:4px}
+#wxD{font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wxD.warn{color:#ff6a5f;font-weight:600}
-#gear{width:44px;height:44px;border-radius:14px;background:var(--pan);display:grid;place-items:center;flex:none}
+.hb{width:44px;height:44px;border-radius:14px;background:var(--pan);display:grid;place-items:center;flex:none}
+#parkB{background:var(--blue);color:#fff;font:800 22px/1 "Inter Tight",system-ui,sans-serif}
 </style>
 <header id="top">
   <div><div id="clock" class="big">--:--</div><div id="date" class="mute">&nbsp;</div></div>
   <div id="wx"><div id="wxT" class="big">--°</div><div id="wxD" class="mute">Esperando GPS</div></div>
-  <button id="gear" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></button>
+  <button id="parkB" class="hb" type="button" aria-label="Aparqué aquí: guardar sitio">P</button>
+  <button id="gear" class="hb" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></button>
 </header>
 
 <style>
-#spd{container-type:size;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;background:var(--pan);border-radius:28px;padding:14px 16px 12px;transition:background .3s}
+#alert{display:flex;align-items:center;gap:12px;border-radius:18px;padding:9px 14px;text-align:left;min-height:56px;background:var(--pan2)}
+#alert.l2{background:var(--red);color:#fff}
+#alert.l1{background:var(--amber);color:#111}
+.ai{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 "Inter Tight",system-ui,sans-serif;background:rgba(0,0,0,.18);flex:none}
+#alT{display:block;font:700 18px/1.15 "Inter Tight",system-ui,sans-serif}
+#alD{font-size:14px}
+</style>
+<button id="alert" type="button" hidden><span class="ai">!</span><span><b id="alT"></b><span id="alD"></span></span></button>
+
+<style>
+#app>#spd{flex:1 1 0;min-height:0}
+#spd{container-type:size;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px;background:var(--pan);border-radius:26px;padding:12px 16px 10px;transition:background .3s}
 .r1{display:flex;align-items:flex-start;gap:12px}
-#road{font-weight:600;font-size:17px;line-height:1.2;padding-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#lim{margin-left:auto;display:grid;justify-items:center;gap:4px;flex:none}
-.sign{--s:clamp(56px,min(22cqw,22cqh),92px);width:var(--s);height:var(--s);border-radius:50%;background:#fff;border:calc(var(--s) * .13) solid var(--red);color:#111;display:grid;place-items:center;font-size:calc(var(--s) * .38);font-weight:800;line-height:1}
+#road{font-weight:600;font-size:16px;line-height:1.2;padding-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#lim{margin-left:auto;display:grid;justify-items:center;gap:3px;flex:none}
+.sign{--s:clamp(50px,min(22cqw,24cqh),88px);width:var(--s);height:var(--s);border-radius:50%;background:#fff;border:calc(var(--s) * .13) solid var(--red);color:#111;display:grid;place-items:center;font-size:calc(var(--s) * .38);font-weight:800;line-height:1}
 .sign.na{background:transparent;border-color:var(--line);color:var(--mute)}
 #limL{font-size:12px}
 #read{display:grid;place-content:center;text-align:center}
-#speed{font-size:min(40cqw,40cqh);font-weight:800;line-height:.88}
-#unit{font-size:clamp(14px,5cqw,20px);margin-top:6px}
-#bar{position:relative;height:10px;border-radius:5px;background:var(--line)}
-#fill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:5px;background:var(--ink);transition:width .4s}
-#tick{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red)}
-#st{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
-#wake{font-size:13px;color:var(--mute);min-height:28px}
+#speed{font-size:min(40cqw,38cqh);font-weight:800;line-height:.88}
+#unit{font-size:clamp(13px,5cqw,18px);margin-top:4px}
+#bar{position:relative;height:8px;border-radius:4px;background:var(--line)}
+#fill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:4px;background:var(--ink);transition:width .4s}
+#tick{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red)}
+#st{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap}
+#st button{font-size:13px;color:var(--mute);min-height:30px}
 #wake.warn{color:#ff8a80}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px;vertical-align:1px}
 #gps.ok .dot{background:var(--ink)}
@@ -81,85 +95,143 @@ a{color:inherit}
   </div>
   <div id="read"><div id="speed" class="big">0</div><div id="unit" class="mute">km/h</div></div>
   <div id="bar"><div id="fill"></div><div id="tick" hidden></div></div>
-  <div id="st"><span id="gps"><span class="dot"></span><span id="gpsT">Buscando GPS…</span></span><button id="wake" type="button">Pantalla</button></div>
+  <div id="st"><span id="gps"><span class="dot"></span><span id="gpsT">Buscando GPS…</span></span><button id="trafB" type="button">Tráfico</button><button id="wake" type="button">Pantalla</button></div>
 </section>
 
 <style>
-#dest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.d{min-height:clamp(60px,9.5vh,82px);background:var(--pan2);border:1px solid var(--line);border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-decoration:none;text-align:left}
-.d b{font:700 20px/1.15 "Inter Tight",-apple-system,system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.d span{font-size:13px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.d.add{background:transparent;border-style:dashed}
-.d.add b{font-size:17px;color:var(--mute)}
-.d:active,.act:active{background:var(--line)}
+#mus{display:flex;align-items:center;gap:10px;background:var(--pan);border-radius:20px;padding:9px}
+#art{width:56px;height:56px;border-radius:10px;flex:none;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--mute)}
+#art.has svg{display:none}
+#mt{flex:1;text-decoration:none;min-width:0}
+#mTit{display:block;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mArt{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mbar{height:3px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden}
+#mfill{height:100%;width:0;background:var(--ink)}
+.mb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pan2)}
+.mb.pp{width:52px;height:52px;background:var(--ink);color:#111}
+.mb:active{background:var(--line)}
+#mConn{flex:none;min-height:46px;padding:0 16px;border-radius:14px;background:var(--ink);color:#111;font-weight:700}
 </style>
-<nav id="dest" aria-label="Destinos"></nav>
+<section id="mus">
+  <a id="art" href="spotify:" aria-label="Abrir Spotify"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></a>
+  <a id="mt" href="spotify:"><b id="mTit">Spotify</b><span id="mArt">Conecta tu cuenta para ver qué suena</span><span id="mbar"><span id="mfill" style="display:block"></span></span></a>
+  <button id="mConn" type="button">Conectar</button>
+  <button id="mPrev" class="mb" type="button" aria-label="Canción anterior" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
+  <button id="mPlay" class="mb pp" type="button" aria-label="Reproducir o pausar" hidden><svg id="icPlay" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><svg id="icPause" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  <button id="mNext" class="mb" type="button" aria-label="Siguiente canción" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg></button>
+</section>
 
 <style>
-#acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.act{min-height:64px;border-radius:18px;background:var(--pan2);border:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 12px;text-decoration:none;font-weight:600;font-size:17px;line-height:1.15;text-align:left}
-.act small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--line)}
-.pk{background:var(--blue);color:#fff;font:800 24px/1 "Inter Tight",system-ui,sans-serif}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.d,.f{background:var(--pan2);border:1px solid var(--line);border-radius:16px;text-decoration:none;text-align:left}
+.d{min-height:60px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.d b,.f b{font:700 16px/1.15 "Inter Tight",-apple-system,system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.d span{font-size:13px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.d em{font-style:normal;font-weight:600;color:#ff6a5f}
+.f{min-height:64px;padding:7px 6px;display:grid;justify-items:center;align-content:center;gap:4px;text-align:center}
+.f b{font-size:14px;max-width:100%}
+.f i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 "Inter Tight",system-ui,sans-serif;font-style:normal;color:#fff}
+.add{background:transparent;border-style:dashed;color:var(--mute)}
+.add.wide{grid-column:1/-1;min-height:48px;place-items:center;text-align:center;display:grid;font-weight:600}
+.d:active,.f:active{background:var(--line)}
 #parked{display:flex;align-items:center;gap:10px;background:var(--pan);border-radius:16px;padding:6px 6px 6px 8px;font-size:15px}
-.pk.mini{width:30px;height:30px;border-radius:8px;font-size:18px}
+.pk{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--blue);color:#fff;font:800 18px/1 "Inter Tight",system-ui,sans-serif}
 #parkT{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #walk,#unpark{min-height:40px;padding:0 12px;border-radius:12px;display:grid;place-items:center;text-decoration:none;font-weight:600;flex:none}
 #walk{background:var(--blue);color:#fff}
 #unpark{color:var(--mute)}
 </style>
-<div id="acts">
-  <a id="music" class="act" href="spotify:"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span>Spotify<small id="musicS">Abrir app</small></span></a>
-  <button id="park" class="act" type="button"><span class="ic pk">P</span><span>Aparqué aquí<small>Guardar sitio</small></span></button>
-</div>
-<div id="parked" hidden><span class="ic pk mini">P</span><span id="parkT"></span><a id="walk" href="#">Llévame</a><button id="unpark" type="button">Borrar</button></div>
+<nav id="dest" class="tiles" aria-label="Destinos"></nav>
+<nav id="fav" class="tiles" aria-label="Favoritos"></nav>
+<div id="parked" hidden><span class="pk">P</span><span id="parkT"></span><a id="walk" href="#">Llévame</a><button id="unpark" type="button">Borrar</button></div>
 </main>
 
 <style>
-#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 74px);background:#f5f6f7;color:#111;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;width:max-content;max-width:calc(100% - 28px);box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:30}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:120px;background:#f5f6f7;color:#111;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;width:max-content;max-width:calc(100% - 28px);box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:40}
 #toast a,#toast button{background:#111;color:#fff;border-radius:10px;min-height:40px;padding:0 12px;display:grid;place-items:center;text-decoration:none;white-space:nowrap;flex:none}
 </style>
 <div id="toast" role="status" hidden></div>
 
 <style>
 .cover{position:fixed;inset:0;z-index:20;background:rgba(5,6,8,.94);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 16px) 14px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex}
+#spDone{z-index:30}
 .box{margin:auto;width:100%;max-width:520px;background:var(--pan);border-radius:26px;padding:22px 18px}
 .box h1,.box h2{font:800 34px/1.05 "Inter Tight",-apple-system,system-ui,sans-serif;margin:0 0 12px}
 .box h2{font-size:28px}
+.box h3{font:700 20px/1.2 "Inter Tight",system-ui,sans-serif;margin:22px 0 8px}
 .box p{margin:0 0 14px;color:#cfd4da}
-.box p.mute{color:var(--mute);font-size:13px;margin:0}
-.primary{display:block;width:100%;min-height:62px;border-radius:18px;background:#fff;color:#111;font:800 22px "Inter Tight",system-ui,sans-serif;margin:6px 0 10px}
-.second{display:block;width:100%;min-height:50px;border-radius:16px;background:var(--pan2);border:1px solid var(--line);font-weight:600;margin-bottom:16px}
-fieldset{border:1px solid var(--line);border-radius:16px;padding:8px 12px 12px;margin:0 0 12px}
+.box p.mute,.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.primary{display:block;width:100%;min-height:60px;border-radius:18px;background:#fff;color:#111;font:800 21px "Inter Tight",system-ui,sans-serif;margin:6px 0 10px}
+.second{display:block;width:100%;min-height:50px;border-radius:16px;background:var(--pan2);border:1px solid var(--line);font-weight:600;margin-bottom:14px}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:6px 12px 12px;margin:0 0 10px}
 legend{padding:0 6px;color:var(--mute);font-size:13px}
 label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
 input,select{width:100%;font:16px Inter,-apple-system,system-ui,sans-serif;color:var(--ink);background:#0d0f12;border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px;-webkit-user-select:text;user-select:text}
 .inrow{display:flex;gap:8px}
-.here{flex:none;min-width:70px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
-.row{display:flex;gap:10px;margin-top:16px}
-.row button{flex:1;min-height:54px;border-radius:16px;font-weight:700;font-size:17px}
-#cancel{background:var(--pan2);border:1px solid var(--line)}
-#saveB{background:#fff;color:#111}
+.here{flex:none;min-width:70px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;font-size:15px;padding:0 10px}
+.row{display:flex;gap:10px;margin-top:18px}
+.row button{flex:1;min-height:52px;border-radius:16px;font-weight:700;font-size:16px;background:var(--pan2);border:1px solid var(--line)}
+.row button.go{background:#fff;color:#111;border:0}
+#spS b{color:var(--ink)}
+.inc{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.inc i{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:var(--mute)}
+.inc i.l1{background:var(--amber)}.inc i.l2{background:var(--red)}
+.inc b{display:block;font-size:16px}
+.inc span{display:block;color:var(--mute);font-size:14px}
+.inc em{margin-left:auto;font-style:normal;font-weight:600;white-space:nowrap;text-align:right}
+.inc em small{display:block;font-weight:400;color:var(--mute);font-size:12px}
 </style>
 <div id="start" class="cover">
   <div class="box">
     <h1>Listo para conducir</h1>
-    <p>Al empezar, la pantalla se queda encendida y el GPS calcula tu velocidad. Deja los destinos configurados antes de arrancar.</p>
+    <p>Al empezar, la pantalla se queda encendida y el GPS calcula tu velocidad. Deja todo configurado antes de arrancar.</p>
     <button id="go" class="primary" type="button">Empezar</button>
     <button id="go2" class="second" type="button">Ajustes</button>
-    <p class="mute">Velocidad y límites son orientativos (los límites vienen de OpenStreetMap): manda siempre la señal de la carretera.</p>
+    <p class="mute">Velocidad, límites y avisos de tráfico son orientativos: manda siempre la señal de la carretera.</p>
   </div>
 </div>
+
 <div id="sheet" class="cover" hidden>
   <form id="cfg" class="box" novalidate>
     <h2>Ajustes</h2>
+    <h3 id="hDest">Destinos</h3>
     <div id="cfgD"></div>
-    <label for="sp">Playlist de Spotify (opcional)</label>
-    <input id="sp" inputmode="url" autocomplete="off" placeholder="Pega aquí el enlace de la playlist">
+    <h3 id="hFav">Favoritos</h3>
+    <div id="cfgF"></div>
+    <h3 id="hSp">Spotify</h3>
+    <p id="spS" class="note"></p>
+    <div class="row" style="margin-top:10px"><button type="button" id="spC" class="go">Conectar Spotify</button><button type="button" id="spX">Desconectar</button></div>
+    <label for="spc">Si al conectar se abrió Safari, pega aquí el código</label>
+    <div class="inrow"><input id="spc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Código de Spotify"><button type="button" class="here" id="spPaste">Pegar</button></div>
+    <label for="sp">Playlist al tocar la carátula (opcional)</label>
+    <input id="sp" inputmode="url" autocomplete="off" placeholder="Enlace de una playlist de Spotify">
+    <h3 id="hTr">Tráfico</h3>
+    <label for="tt">Clave de TomTom (atascos y tiempo a tus destinos)</label>
+    <div class="inrow"><input id="tt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega tu clave"><button type="button" class="here" id="ttPaste">Pegar</button></div>
+    <p class="note">Se guarda solo en este móvil. Sin clave verás solo los avisos de la DGT.</p>
+    <h3>Velocidad</h3>
     <label for="tol">Poner la velocidad en rojo cuando…</label>
     <select id="tol"><option value="0">pase el límite</option><option value="5">vaya 5 km/h por encima</option><option value="10">vaya 10 km/h por encima</option></select>
-    <div class="row"><button type="button" id="cancel">Cancelar</button><button type="submit" id="saveB">Guardar</button></div>
+    <div class="row"><button type="button" id="cancel">Cancelar</button><button type="submit" id="saveB" class="go">Guardar</button></div>
   </form>
+</div>
+
+<div id="tsheet" class="cover" hidden>
+  <div class="box">
+    <h2>Tráfico cerca</h2>
+    <div id="incL"></div>
+    <p id="incN" class="note"></p>
+    <div class="row"><button type="button" id="tClose" class="go">Cerrar</button></div>
+  </div>
+</div>
+
+<div id="spDone" class="cover" hidden>
+  <div class="box">
+    <h2>Spotify conectado</h2>
+    <p>Si esta pantalla se ha abierto en Safari y no en la app del coche, copia el código y pégalo en la app, en Ajustes › Spotify.</p>
+    <button id="spCopy" class="primary" type="button">Copiar código</button>
+    <button id="spOk" class="second" type="button">Listo</button>
+  </div>
 </div>
 
 <script>
@@ -167,18 +239,28 @@ input,select{width:100%;font:16px Inter,-apple-system,system-ui,sans-serif;color
 const $=id=>document.getElementById(id);
 const KEY='panelCoche.v1';
 const R=Math.PI/180, MAX=140;
+const SP_ID='baf2aebf57e74cf0b40dbbab52da6f9d', SP_REDIR=new URL('./',location.href).href;
+const SP_SCOPE='user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dist=(a,b,c,d)=>{const x=(d-b)*R*Math.cos((a+c)/2*R),y=(c-a)*R;return Math.hypot(x,y)*6371000};
 const bear=(a,b,c,d)=>{const y=Math.sin((d-b)*R)*Math.cos(c*R),x=Math.cos(a*R)*Math.sin(c*R)-Math.sin(a*R)*Math.cos(c*R)*Math.cos((d-b)*R);return(Math.atan2(y,x)/R+360)%360};
 const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(m<10000?1:0).replace('.',',')+' km';
+const fmtMin=s=>s<3600?Math.max(1,Math.round(s/60))+' min':Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min';
 const hm=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const isLL=a=>/^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(a);
+const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 
 /* ---------- datos guardados en el móvil ---------- */
-const blank=()=>({dest:[0,1,2,3].map(()=>({n:'',a:''})),sp:'',tol:0,park:null});
+const blank=()=>({dest:[0,1,2,3].map(()=>({n:'',a:''})),fav:[0,1,2,3].map(()=>({n:'',t:''})),sp:'',tol:0,park:null,tt:'',spt:null});
 let S=blank();
 try{
   const s=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(s&&Array.isArray(s.dest)){S=Object.assign(blank(),s);S.dest=[0,1,2,3].map(i=>({n:String(s.dest[i]?.n||''),a:String(s.dest[i]?.a||'')}))}
+  if(s&&Array.isArray(s.dest)){
+    S=Object.assign(blank(),s);
+    S.dest=[0,1,2,3].map(i=>{const d=s.dest[i]||{};return{n:String(d.n||''),a:String(d.a||''),ll:Array.isArray(d.ll)?d.ll:null,la:d.la||''}});
+    S.fav=[0,1,2,3].map(i=>{const f=(s.fav||[])[i]||{};return{n:String(f.n||''),t:String(f.t||'')}});
+    if(typeof S.sp!=='string')S.sp='';
+  }
 }catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -192,7 +274,7 @@ function toast(msg,act){
     if(act.href)b.href=act.href;else{b.type='button';b.addEventListener('click',()=>{act.fn();t.hidden=true})}
     t.append(b);
   }
-  t.style.top=Math.max(16,$('spd').getBoundingClientRect().bottom-72)+'px';
+  t.style.top=Math.max(16,$('spd').getBoundingClientRect().bottom-70)+'px';
   t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},act?7000:3500);
 }
 
@@ -200,26 +282,37 @@ function toast(msg,act){
 function tick(){const d=new Date();$('clock').textContent=hm(d);$('date').textContent=d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}
 tick();setInterval(tick,5000);
 
-/* ---------- destinos y música ---------- */
+/* ---------- destinos y favoritos ---------- */
 const maps=(a,mode)=>{const q=encodeURIComponent(a);return{app:`comgooglemaps://?daddr=${q}&directionsmode=${mode}`,web:`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=${mode}&dir_action=navigate`}};
-const isLL=a=>/^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(a);
+const COL=['#e8251a','#1f5fd6','#c77d00','#7a4fd6'];
+let eta={};
 function renderDest(){
-  $('dest').innerHTML=S.dest.map((d,i)=>{
-    if(!d.a)return `<button class="d add" type="button" data-i="${i}"><b>+ Añadir destino</b><span>${d.n?esc(d.n)+' · sin dirección':'Toca para configurarlo'}</span></button>`;
-    const u=maps(d.a,'driving');
-    return `<a class="d" href="${esc(u.app)}" data-web="${esc(u.web)}"><b>${esc(d.n||'Destino '+(i+1))}</b><span>${isLL(d.a)?'Ubicación guardada':esc(d.a)}</span></a>`;
+  const list=S.dest.map((d,i)=>({d,i})).filter(x=>x.d.a);
+  let h=list.map(({d,i})=>{
+    const u=maps(d.a,'driving'),e=eta[i];
+    let sub=isLL(d.a)?'Ubicación':esc(d.a);
+    if(e&&e.here)sub='Estás aquí';
+    else if(e)sub=fmtMin(e.t)+(e.dl>=180?` <em>+${Math.round(e.dl/60)}</em>`:'');
+    return `<a class="d" href="${esc(u.app)}" data-web="${esc(u.web)}"><b>${esc(d.n||'Destino '+(i+1))}</b><span>${sub}</span></a>`;
   }).join('');
+  if(!list.length)h=`<button class="d add wide" type="button" data-cfg="hDest">+ Añadir destinos</button>`;
+  else if(list.length<3)h+=`<button class="d add" type="button" data-cfg="hDest"><b>+</b><span>Añadir</span></button>`;
+  $('dest').innerHTML=h;
+  $('dest').style.gridTemplateColumns=`repeat(${Math.max(1,$('dest').children.length)},minmax(0,1fr))`;
 }
-function spotify(){
-  const m=S.sp.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|artist|show|episode|track)\/([A-Za-z0-9]+)/);
-  $('music').href=m?`spotify:${m[1]}:${m[2]}`:'spotify:';
-  $('music').dataset.web=m?S.sp:'https://open.spotify.com/';
-  $('musicS').textContent=m?'Tu playlist':'Abrir app';
+const tel=t=>t.replace(/[^\d+]/g,'');
+function renderFav(){
+  const list=S.fav.map((f,i)=>({f,i})).filter(x=>x.f.n&&tel(x.f.t));
+  let h=list.map(({f,i})=>`<a class="f" href="tel:${esc(tel(f.t))}" aria-label="Llamar a ${esc(f.n)}"><i style="background:${COL[i%4]}">${esc(f.n.trim().charAt(0).toUpperCase())}</i><b>${esc(f.n)}</b></a>`).join('');
+  if(!list.length)h=`<button class="f add wide" type="button" data-cfg="hFav">+ Añadir favoritos para llamar</button>`;
+  else if(list.length<3)h+=`<button class="f add" type="button" data-cfg="hFav"><i style="background:var(--line);color:var(--mute)">+</i><b>Añadir</b></button>`;
+  $('fav').innerHTML=h;
+  $('fav').style.gridTemplateColumns=`repeat(${Math.max(1,$('fav').children.length)},minmax(0,1fr))`;
 }
 let fb=null;
 document.addEventListener('click',e=>{
-  const add=e.target.closest('.d.add');
-  if(add){openCfg(+add.dataset.i);return}
+  const c=e.target.closest('[data-cfg]');
+  if(c){openCfg(c.dataset.cfg);return}
   const a=e.target.closest('a[data-web]');
   if(!a)return;
   clearTimeout(fb);
@@ -235,7 +328,7 @@ function showSpeed(){
   $('spd').classList.toggle('over',lim!==null&&kmh>lim+S.tol);
 }
 function startGPS(){
-  if(!navigator.geolocation){gpsState('Este navegador no da ubicación','bad');return}
+  if(!navigator.geolocation){gpsState('Sin ubicación','bad');return}
   if(watch!==null)return;
   gpsState('Buscando GPS…','');
   watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
@@ -261,9 +354,9 @@ function onPos(p){
   pos={lat,lon,acc:c.accuracy,hd};
   lastFix=Date.now();
   const bad=c.accuracy>50;
-  gpsState(bad?`GPS débil (±${Math.round(c.accuracy)} m)`:`GPS ±${Math.round(c.accuracy)} m`,bad?'bad':'ok');
+  gpsState(bad?`GPS débil ±${Math.round(c.accuracy)} m`:`GPS ±${Math.round(c.accuracy)} m`,bad?'bad':'ok');
   $('spd').classList.remove('stale');
-  limits();weather();showSpeed();showPark();
+  limits();weather();tomtom();dgt();etas();traffic();showSpeed();showPark();
 }
 setInterval(()=>{if(started&&lastFix&&Date.now()-lastFix>12000){$('spd').classList.add('stale');gpsState('Sin señal GPS','bad')}},3000);
 
@@ -372,6 +465,220 @@ function weather(){
     .finally(()=>{wBusy=false});
 }
 
+/* ---------- tráfico: TomTom (atascos) y DGT (incidencias oficiales) ---------- */
+const TT_CAT={0:'Incidencia',1:'Accidente',2:'Niebla',3:'Peligro',4:'Lluvia',5:'Hielo',6:'Atasco',7:'Carril cortado',8:'Carretera cortada',9:'Obras',10:'Viento',11:'Inundación',14:'Vehículo averiado'};
+let incTT=[],incDGT=[],near=[],ttAt=0,ttOk=0,ttP=null,ttBusy=false,trafErr='',dgtAt=0,dgtT=null;
+function tomtom(){
+  if(!S.tt||!pos||ttBusy)return;
+  const moved=ttP?dist(ttP.lat,ttP.lon,pos.lat,pos.lon):Infinity;
+  if(Date.now()-ttAt<180000&&moved<3000)return;
+  ttBusy=true;ttAt=Date.now();ttP={lat:pos.lat,lon:pos.lon};
+  const f='{incidents{type,geometry{type,coordinates},properties{iconCategory,magnitudeOfDelay,events{description},from,to,delay,roadNumbers}}}';
+  const bb=[pos.lon-.09,pos.lat-.08,pos.lon+.09,pos.lat+.08].map(v=>v.toFixed(4)).join(',');
+  fetch(`https://api.tomtom.com/traffic/services/5/incidentDetails?key=${encodeURIComponent(S.tt)}&bbox=${bb}&fields=${encodeURIComponent(f)}&language=es-ES&timeValidityFilter=present`)
+    .then(r=>{if(r.status===401||r.status===403)throw new Error('clave');if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(j=>{trafErr='';ttOk=Date.now();incTT=(j.incidents||[]).map(normTT).filter(Boolean)})
+    .catch(e=>{trafErr=e.message==='clave'?'Clave TomTom mal':'';ttAt=Date.now()-120000})
+    .finally(()=>{ttBusy=false;traffic()});
+}
+function normTT(x){
+  const p=x.properties||{},g=x.geometry||{};
+  const c=g.type==='Point'?[g.coordinates]:g.type==='LineString'?g.coordinates:[];
+  if(!c.length||!Array.isArray(c[0]))return null;
+  const cat=p.iconCategory,mag=p.magnitudeOfDelay||0,ev=(p.events||[])[0];
+  return{src:'TomTom',lab:TT_CAT[cat]||'Incidencia',road:(p.roadNumbers||[])[0]||'',
+    det:[ev&&ev.description,p.from&&p.to?`${p.from} → ${p.to}`:''].filter(Boolean).join(' · '),
+    pts:c.map(q=>[q[1],q[0]]),delay:p.delay||0,
+    lvl:cat===8||cat===1||mag>=3?2:(cat===6&&mag>=1)||mag>=2||cat===14?1:0};
+}
+function dgt(){
+  if(Date.now()-dgtAt<300000)return;
+  dgtAt=Date.now();
+  fetch('dgt.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(j=>{dgtT=j.t||null;incDGT=(j.items||[]).map(normDGT).filter(Boolean);traffic()})
+    .catch(()=>{dgtAt=Date.now()-240000});
+}
+function normDGT(x){
+  if(!Array.isArray(x.pts)||!x.pts.length)return null;
+  const closed=/roadClosed|carriagewayClosures/i.test(x.mgmt||''),k=x.kind||'',c=x.cause||'';
+  let lab='Incidencia',lvl=0;
+  if(c==='accident'||k==='Accident'){lab='Accidente';lvl=2}
+  else if(closed){lab='Carretera cortada';lvl=2}
+  else if(c==='abnormalTraffic'||k==='AbnormalTraffic'){lab='Retención';lvl=1}
+  else if(/obstruction/i.test(c+k)){lab='Obstáculo en la vía';lvl=1}
+  else if(c==='poorEnvironment'||/PoorEnvironment/.test(k)){lab='Mal tiempo'}
+  else if(c==='roadMaintenance'||/Works/.test(k)){lab=x.mgmt?'Obras con carril cortado':'Obras'}
+  else if(k==='SpeedManagement'){lab='Velocidad limitada'}
+  else if(x.mgmt){lab='Carril cortado'}
+  const km=(x.km||[]).map(v=>String(v).replace('.',','));
+  return{src:'DGT',lab,road:x.road||'',det:[km.length?'km '+km.join('–'):'',x.muni].filter(Boolean).join(' · '),pts:x.pts,delay:0,lvl};
+}
+function traffic(){
+  if(!pos)return;
+  near=[...incTT,...incDGT].map(i=>{let d=Infinity,bp=i.pts[0];for(const p of i.pts){const q=dist(pos.lat,pos.lon,p[0],p[1]);if(q<d){d=q;bp=p}}return Object.assign({},i,{d,bp})})
+    .filter(i=>i.d<15000).sort((a,b)=>a.d-b.d);
+  const moving=pos.hd!==null&&kmh>15;
+  const ahead=i=>{if(!moving)return true;const df=Math.abs((bear(pos.lat,pos.lon,i.bp[0],i.bp[1])-pos.hd+540)%360-180);return df<60};
+  const top=near.filter(i=>(i.lvl>=1&&i.d<6000&&(i.d<1500||ahead(i)))||(i.lvl===0&&i.d<800&&ahead(i))).sort((a,b)=>(b.lvl-a.lvl)||(a.d-b.d))[0];
+  const al=$('alert');
+  if(top){
+    al.hidden=false;al.className='l'+top.lvl;
+    $('alT').textContent=top.lab+(top.road?' en '+top.road:'');
+    $('alD').textContent=`a ${fmtD(top.d)}`+(top.delay>=60?` · +${Math.round(top.delay/60)} min`:'');
+  }else al.hidden=true;
+  const n=near.filter(i=>i.d<10000).length;
+  $('trafB').textContent=trafErr||(n?`${n} aviso${n>1?'s':''} cerca`:'Sin avisos cerca');
+  if(!$('tsheet').hidden)renderInc();
+}
+function renderInc(){
+  $('incL').innerHTML=near.length?near.map(i=>`<div class="inc"><i class="l${i.lvl}"></i><div><b>${esc(i.lab)}${i.road?' · '+esc(i.road):''}</b><span>${esc(i.det)}</span></div><em>${fmtD(i.d)}${i.delay>=60?`<small>+${Math.round(i.delay/60)} min</small>`:''}<small>${i.src}</small></em></div>`).join(''):`<p class="note">${pos?'No hay avisos a menos de 15 km.':'Pulsa Empezar para buscar avisos cerca de ti.'}</p>`;
+  const bits=[];
+  bits.push(S.tt?(ttOk?`TomTom: ${hm(ttOk)}`:'TomTom: esperando datos'):'Sin clave de TomTom: solo avisos de la DGT');
+  bits.push(dgtT?`DGT: ${hm(dgtT)}`:'DGT: sin datos todavía');
+  $('incN').textContent=bits.join(' · ');
+}
+function openInc(){renderInc();$('tsheet').hidden=false}
+$('alert').addEventListener('click',openInc);
+$('trafB').addEventListener('click',openInc);
+$('tClose').addEventListener('click',()=>{$('tsheet').hidden=true});
+
+/* ---------- tiempo hasta tus destinos (TomTom) ---------- */
+let etaAt=0,etaP=null,etaBusy=false;
+async function geocode(a){
+  if(isLL(a)){const p=a.split(',').map(Number);return[p[0],p[1]]}
+  try{
+    const r=await fetch(`https://api.tomtom.com/search/2/geocode/${encodeURIComponent(a)}.json?key=${encodeURIComponent(S.tt)}&countrySet=ES&limit=1&language=es-ES`+(pos?`&lat=${pos.lat.toFixed(3)}&lon=${pos.lon.toFixed(3)}`:''));
+    const p=r.ok?((await r.json()).results||[])[0]?.position:null;
+    if(p)return[p.lat,p.lon];
+  }catch(e){}
+  return null;
+}
+async function etas(force){
+  if(!S.tt||!pos||etaBusy)return;
+  const moved=etaP?dist(etaP.lat,etaP.lon,pos.lat,pos.lon):Infinity;
+  if(!force&&Date.now()-etaAt<300000&&moved<2000)return;
+  etaBusy=true;etaAt=Date.now();etaP={lat:pos.lat,lon:pos.lon};
+  for(let i=0;i<4;i++){
+    const d=S.dest[i];
+    if(!d.a){delete eta[i];continue}
+    if(d.la!==d.a){d.ll=await geocode(d.a);d.la=d.a;save()}
+    if(!d.ll){delete eta[i];continue}
+    if(dist(pos.lat,pos.lon,d.ll[0],d.ll[1])<300){eta[i]={here:true};continue}
+    try{
+      const r=await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${pos.lat.toFixed(5)},${pos.lon.toFixed(5)}:${d.ll[0]},${d.ll[1]}/json?key=${encodeURIComponent(S.tt)}&traffic=true&travelMode=car&routeType=fastest&routeRepresentation=summaryOnly`);
+      const s=r.ok?((await r.json()).routes||[])[0]?.summary:null;
+      if(s)eta[i]={t:s.travelTimeInSeconds,dl:s.trafficDelayInSeconds||0};
+    }catch(e){}
+  }
+  etaBusy=false;renderDest();
+}
+
+/* ---------- Spotify ---------- */
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let spState=null,spBack=0;
+async function spLogin(){
+  if(!window.crypto||!crypto.subtle){toast('Este navegador no permite conectar Spotify');return}
+  const v=b64u(crypto.getRandomValues(new Uint8Array(48)));
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  const q=new URLSearchParams({response_type:'code',client_id:SP_ID,scope:SP_SCOPE,redirect_uri:SP_REDIR,code_challenge_method:'S256',code_challenge:ch,state:'v.'+v});
+  location.href='https://accounts.spotify.com/authorize?'+q;
+}
+async function spToken(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:SP_ID},body))});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.access_token)throw new Error(j.error||String(r.status));
+  S.spt={rt:j.refresh_token||(S.spt&&S.spt.rt)||'',at:j.access_token,exp:Date.now()+((j.expires_in||3600)-60)*1000};
+  save();return S.spt.at;
+}
+async function spFetch(method,path,retry){
+  if(!S.spt||!S.spt.rt)throw new Error('nocon');
+  let at=S.spt.at;
+  if(!at||Date.now()>S.spt.exp){
+    try{at=await spToken({grant_type:'refresh_token',refresh_token:S.spt.rt})}
+    catch(e){if(e.message==='invalid_grant'||e.message==='invalid_client'){S.spt=null;save();spState=null;showMus();toast('Vuelve a conectar Spotify en Ajustes')}throw e}
+  }
+  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+at}});
+  if(r.status===401&&retry!==false){S.spt.at=null;return spFetch(method,path,false)}
+  return r;
+}
+async function spPoll(){
+  if(!S.spt||document.visibilityState!=='visible'||Date.now()<spBack)return;
+  try{
+    const r=await spFetch('GET','/me/player/currently-playing?additional_types=episode');
+    if(r.status===429){spBack=Date.now()+30000;return}
+    if(r.status===204)spState=null;
+    else if(r.ok){const j=await r.json();spState=j&&j.item?{on:!!j.is_playing,p:j.progress_ms||0,at:Date.now(),it:j.item}:null}
+    showMus();
+  }catch(e){}
+}
+function setPlay(on){$('icPlay').toggleAttribute('hidden',on);$('icPause').toggleAttribute('hidden',!on)}
+function progress(){
+  const it=spState&&spState.it;
+  if(!it||!it.duration_ms){$('mfill').style.width='0';return}
+  const p=spState.p+(spState.on?Date.now()-spState.at:0);
+  $('mfill').style.width=Math.min(100,p/it.duration_ms*100)+'%';
+}
+function showMus(){
+  const con=!!(S.spt&&S.spt.rt),it=spState&&spState.it,art=$('art');
+  $('mConn').hidden=con;
+  for(const id of ['mPrev','mPlay','mNext'])$(id).hidden=!con;
+  if(!con||!it){
+    art.style.backgroundImage='';art.classList.remove('has');
+    $('mTit').textContent=con?'Nada sonando':'Spotify';
+    $('mArt').textContent=con?'Abre Spotify o dale a play':'Conecta tu cuenta para ver qué suena';
+    setPlay(false);progress();return;
+  }
+  const imgs=(it.album||it.show||{}).images||[];
+  const img=imgs.find(i=>i.width&&i.width<=320)||imgs[0];
+  if(img&&/^https:\/\//.test(img.url)){art.style.backgroundImage=`url("${img.url.replace(/["\\]/g,'')}")`;art.classList.add('has')}
+  else{art.style.backgroundImage='';art.classList.remove('has')}
+  $('mTit').textContent=it.name||'';
+  $('mArt').textContent=(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||'';
+  setPlay(spState.on);progress();
+}
+async function spCmd(method,path){
+  try{
+    const r=await spFetch(method,path);
+    if(r.status===404)toast('Abre Spotify en el móvil y dale a play una vez');
+    else if(r.status===403)toast('Spotify no deja controlar la música con esta cuenta');
+  }catch(e){if(e.message!=='invalid_grant')toast('No se pudo conectar con Spotify')}
+  setTimeout(spPoll,700);
+}
+$('mNext').addEventListener('click',()=>spCmd('POST','/me/player/next'));
+$('mPrev').addEventListener('click',()=>spCmd('POST','/me/player/previous'));
+$('mPlay').addEventListener('click',()=>{
+  const on=!!(spState&&spState.on);
+  if(spState){spState.p+=on?Date.now()-spState.at:0;spState.at=Date.now();spState.on=!on}
+  setPlay(!on);
+  spCmd('PUT',on?'/me/player/pause':'/me/player/play');
+});
+$('mConn').addEventListener('click',spLogin);
+function spLinks(){
+  const m=S.sp.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|artist|show|episode|track)\/([A-Za-z0-9]+)/);
+  const u=m?`spotify:${m[1]}:${m[2]}`:'spotify:';
+  $('art').href=u;$('mt').href=u;
+}
+setInterval(spPoll,5000);setInterval(progress,1000);
+{
+  const qs=new URLSearchParams(location.search);
+  if(qs.has('code')||qs.has('error')){
+    history.replaceState(null,'',SP_REDIR);
+    const st=qs.get('state')||'';
+    if(qs.has('code')&&st.startsWith('v.')){
+      spToken({grant_type:'authorization_code',code:qs.get('code'),redirect_uri:SP_REDIR,code_verifier:st.slice(2)})
+        .then(()=>{showMus();spPoll();if(standalone())toast('Spotify conectado');else $('spDone').hidden=false})
+        .catch(()=>toast('No se pudo conectar con Spotify'));
+    }else toast('Conexión con Spotify cancelada');
+  }
+}
+$('spCopy').addEventListener('click',()=>{
+  const c=S.spt&&S.spt.rt;
+  if(!c||!navigator.clipboard){toast('No se pudo copiar');return}
+  navigator.clipboard.writeText(c).then(()=>toast('Código copiado'),()=>toast('No se pudo copiar'));
+});
+$('spOk').addEventListener('click',()=>{$('spDone').hidden=true});
+
 /* ---------- pantalla encendida ---------- */
 let wl=null;
 async function awake(){
@@ -380,13 +687,14 @@ async function awake(){
   }
   wakeUI();
 }
-function wakeUI(){const b=$('wake');b.textContent=wl?'Pantalla fija':'La pantalla puede apagarse';b.className=wl?'':'warn'}
+function wakeUI(){const b=$('wake');b.textContent=wl?'Pantalla fija':'Puede apagarse';b.className=wl?'':'warn'}
 $('wake').addEventListener('click',()=>{
   if(wl)toast('La pantalla no se apagará mientras la app esté abierta');
   else{awake();toast('Si se apaga: Ajustes › Pantalla y brillo › Bloqueo automático')}
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){clearTimeout(fb);return}
+  spPoll();
   if(started){awake();if(watch===null)startGPS()}
 });
 
@@ -408,7 +716,7 @@ function showPark(){
   const u=maps(`${k.lat.toFixed(6)},${k.lon.toFixed(6)}`,'walking');
   $('walk').href=u.app;$('walk').dataset.web=u.web;
 }
-$('park').addEventListener('click',()=>here(p=>{
+$('parkB').addEventListener('click',()=>here(p=>{
   const old=S.park;S.park={lat:p.lat,lon:p.lon,t:Date.now()};save();showPark();
   toast('Sitio guardado',{label:'Deshacer',fn:()=>{S.park=old;save();showPark()}});
 }));
@@ -418,30 +726,50 @@ $('unpark').addEventListener('click',()=>{
 });
 
 /* ---------- ajustes ---------- */
-const PH=['Casa','Trabajo','Gimnasio','Playa'];
-function openCfg(fi){
-  $('cfgD').innerHTML=S.dest.map((d,i)=>`<fieldset><legend>Destino ${i+1}</legend><label for="dn${i}">Nombre</label><input id="dn${i}" autocomplete="off" maxlength="30" placeholder="Por ejemplo: ${PH[i]}" value="${esc(d.n)}"><label for="da${i}">Dirección o lugar</label><div class="inrow"><input id="da${i}" autocomplete="off" placeholder="Calle y pueblo, o nombre del sitio" value="${esc(d.a)}"><button type="button" class="here" data-i="${i}">Aquí</button></div></fieldset>`).join('');
-  $('sp').value=S.sp;$('tol').value=String(S.tol);
+const PH=['Casa','Trabajo','Gimnasio','Playa'],PF=['Mamá','Papá','Pareja','Amiga'];
+function spStatus(){$('spS').innerHTML=S.spt&&S.spt.rt?'Estado: <b>conectado</b>':'Estado: sin conectar. Necesita Spotify Premium.';$('spX').hidden=!(S.spt&&S.spt.rt)}
+function openCfg(sec){
+  $('cfgD').innerHTML=S.dest.map((d,i)=>`<fieldset><legend>Destino ${i+1}</legend><label for="dn${i}">Nombre</label><input id="dn${i}" autocomplete="off" maxlength="20" placeholder="Por ejemplo: ${PH[i]}" value="${esc(d.n)}"><label for="da${i}">Dirección o lugar</label><div class="inrow"><input id="da${i}" autocomplete="off" placeholder="Calle y pueblo, o nombre del sitio" value="${esc(d.a)}"><button type="button" class="here" data-i="${i}">Aquí</button></div></fieldset>`).join('');
+  $('cfgF').innerHTML=S.fav.map((f,i)=>`<fieldset><legend>Favorito ${i+1}</legend><label for="fn${i}">Nombre</label><input id="fn${i}" autocomplete="off" maxlength="16" placeholder="Por ejemplo: ${PF[i]}" value="${esc(f.n)}"><label for="ft${i}">Teléfono</label><input id="ft${i}" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" value="${esc(f.t)}"></fieldset>`).join('');
+  $('sp').value=S.sp;$('tt').value=S.tt;$('tol').value=String(S.tol);$('spc').value='';
+  spStatus();
   $('sheet').hidden=false;$('sheet').scrollTop=0;
-  if(fi!=null)$('dn'+fi).closest('fieldset').scrollIntoView({block:'center'});
+  if(sec&&$(sec))$(sec).scrollIntoView({block:'start'});
 }
 $('cfgD').addEventListener('click',e=>{
   const b=e.target.closest('.here');if(!b)return;
   const i=b.dataset.i;b.textContent='…';
   here(p=>{$('da'+i).value=`${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`;b.textContent='Aquí';toast('Puesta tu ubicación actual')},()=>{b.textContent='Aquí'});
 });
+function pasteInto(id){
+  if(!navigator.clipboard||!navigator.clipboard.readText){toast('Mantén pulsado el campo y elige Pegar');return}
+  navigator.clipboard.readText().then(t=>{$(id).value=t.trim()},()=>toast('Mantén pulsado el campo y elige Pegar'));
+}
+$('spPaste').addEventListener('click',()=>pasteInto('spc'));
+$('ttPaste').addEventListener('click',()=>pasteInto('tt'));
+$('spC').addEventListener('click',spLogin);
+$('spX').addEventListener('click',()=>{S.spt=null;spState=null;save();spStatus();showMus();toast('Spotify desconectado')});
 $('cfg').addEventListener('submit',e=>{
   e.preventDefault();
-  S.dest=[0,1,2,3].map(i=>({n:$('dn'+i).value.trim(),a:$('da'+i).value.trim()}));
+  S.dest=[0,1,2,3].map(i=>{const n=$('dn'+i).value.trim(),a=$('da'+i).value.trim(),o=S.dest[i];return o.a===a?{n,a,ll:o.ll,la:o.la}:{n,a,ll:null,la:''}});
+  S.fav=[0,1,2,3].map(i=>({n:$('fn'+i).value.trim(),t:$('ft'+i).value.trim()}));
+  const tt=$('tt').value.trim();
+  if(tt!==S.tt){S.tt=tt;ttAt=0;incTT=[];eta={};trafErr=''}
   S.sp=$('sp').value.trim();S.tol=+$('tol').value||0;
-  save();$('sheet').hidden=true;renderDest();spotify();showSpeed();toast('Guardado');
+  const code=$('spc').value.trim();
+  if(code){S.spt={rt:code,at:null,exp:0};spState=null}
+  save();$('sheet').hidden=true;
+  renderDest();renderFav();spLinks();showMus();showSpeed();
+  if(code)spPoll();
+  etas(true);tomtom();traffic();
+  toast('Guardado');
 });
 $('cancel').addEventListener('click',()=>{$('sheet').hidden=true});
 $('gear').addEventListener('click',()=>openCfg());
 $('go2').addEventListener('click',()=>openCfg());
-$('go').addEventListener('click',()=>{started=true;$('start').hidden=true;awake();startGPS();apply(null)});
+$('go').addEventListener('click',()=>{started=true;$('start').hidden=true;awake();startGPS();apply(null);dgt();spPoll()});
 
-renderDest();spotify();showPark();wakeUI();
+renderDest();renderFav();spLinks();showMus();showPark();wakeUI();spPoll();
 }
 </script>
 </body>
