@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0a0b0d;--pan:#16181c;--pan2:#1e2126;--line:#2b2f36;--ink:#f5f6f7;--mute:#9aa3ad;--red:#e8251a;--amber:#f0a500;--blue:#1f5fd6}
+:root{color-scheme:dark;--bg:#0a0b0d;--pan:rgba(255,255,255,.055);--pan2:rgba(255,255,255,.085);--line:rgba(255,255,255,.14);--ink:#f5f6f7;--mute:#a3abb5;--red:#e8251a;--amber:#f0a500;--blue:#1f5fd6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.35 Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+body{background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat;color:var(--ink);font:16px/1.35 Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 a{color:inherit}
 .big{font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -63,17 +63,17 @@ a{color:inherit}
 <button id="alert" type="button" hidden><span class="ai">!</span><span><b id="alT"></b><span id="alD"></span></span></button>
 
 <style>
-#app>#spd{flex:1 1 0;min-height:0}
-#spd{container-type:size;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px;background:var(--pan);border-radius:26px;padding:12px 16px 10px;transition:background .3s}
-.r1{display:flex;align-items:flex-start;gap:12px}
-#road{font-weight:600;font-size:16px;line-height:1.2;padding-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#lim{margin-left:auto;display:grid;justify-items:center;gap:3px;flex:none}
-.sign{--s:clamp(50px,min(22cqw,24cqh),88px);width:var(--s);height:var(--s);border-radius:50%;background:#fff;border:calc(var(--s) * .13) solid var(--red);color:#111;display:grid;place-items:center;font-size:calc(var(--s) * .38);font-weight:800;line-height:1}
+#app>#spd{flex:0 1 clamp(150px,26vh,240px);min-height:128px}
+#spd{container-type:size;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:12px;row-gap:4px;background:var(--pan);border-radius:24px;padding:10px 16px 8px;transition:background .3s}
+#road{grid-column:1;grid-row:1;font-weight:600;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lim{grid-column:2;grid-row:1/3;align-self:center;display:grid;justify-items:center;gap:3px}
+#read{grid-column:1;grid-row:2;align-self:center;display:flex;align-items:baseline;gap:8px}
+#bar,#st{grid-column:1/-1}
+.sign{--s:clamp(46px,40cqh,92px);width:var(--s);height:var(--s);border-radius:50%;background:#fff;border:calc(var(--s) * .13) solid var(--red);color:#111;display:grid;place-items:center;font-size:calc(var(--s) * .38);font-weight:800;line-height:1}
 .sign.na{background:transparent;border-color:var(--line);color:var(--mute)}
 #limL{font-size:12px}
-#read{display:grid;place-content:center;text-align:center}
-#speed{font-size:min(40cqw,38cqh);font-weight:800;line-height:.88}
-#unit{font-size:clamp(13px,5cqw,18px);margin-top:4px}
+#speed{font-size:min(30cqw,50cqh);font-weight:800;line-height:.9}
+#unit{font-size:clamp(14px,5cqw,20px)}
 #bar{position:relative;height:8px;border-radius:4px;background:var(--line)}
 #fill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:4px;background:var(--ink);transition:width .4s}
 #tick{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--red)}
@@ -89,36 +89,45 @@ a{color:inherit}
 #spd.stale #read{opacity:.35}
 </style>
 <section id="spd">
-  <div class="r1">
-    <div id="road" class="mute">Sin carretera detectada</div>
-    <div id="lim"><div id="sign" class="sign na"><span id="limV">?</span></div><div id="limL" class="mute">Límite</div></div>
-  </div>
+  <div id="road" class="mute">Sin carretera detectada</div>
+  <div id="lim"><div id="sign" class="sign na"><span id="limV">?</span></div><div id="limL" class="mute">Límite</div></div>
   <div id="read"><div id="speed" class="big">0</div><div id="unit" class="mute">km/h</div></div>
   <div id="bar"><div id="fill"></div><div id="tick" hidden></div></div>
   <div id="st"><span id="gps"><span class="dot"></span><span id="gpsT">Buscando GPS…</span></span><button id="trafB" type="button">Tráfico</button><button id="wake" type="button">Pantalla</button></div>
 </section>
 
 <style>
-#mus{display:flex;align-items:center;gap:10px;background:var(--pan);border-radius:20px;padding:9px}
-#art{width:56px;height:56px;border-radius:10px;flex:none;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--mute)}
+#app>#mus{flex:1 1 0;min-height:120px}
+#mus{container-type:size;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;background:var(--pan);border-radius:22px;padding:10px 12px 12px;touch-action:pan-y;position:relative;overflow:hidden}
+.mtop{display:flex;align-items:center;gap:14px;min-height:0}
+#art{--a:clamp(48px,min(44cqw,calc(100cqh - 92px)),190px);width:var(--a);height:var(--a);border-radius:12px;flex:none;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--mute)}
 #art.has svg{display:none}
 #mt{flex:1;text-decoration:none;min-width:0}
-#mTit{display:block;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mArt{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mbar{height:3px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden}
-#mfill{height:100%;width:0;background:var(--ink)}
-.mb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pan2)}
-.mb.pp{width:52px;height:52px;background:var(--ink);color:#111}
+#mTit{display:block;font:700 clamp(17px,5.6cqw,24px)/1.15 "Inter Tight",-apple-system,system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#mArt{display:block;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#mbar{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}
+#mfill{display:block;height:100%;width:0;background:var(--ink)}
+.mctl{display:flex;gap:10px}
+.mb{flex:1;height:60px;border-radius:18px;display:grid;place-items:center;background:var(--pan2)}
+.mb.pp{flex:1.3;background:var(--ink);color:#111}
 .mb:active{background:var(--line)}
-#mConn{flex:none;min-height:46px;padding:0 16px;border-radius:14px;background:var(--ink);color:#111;font-weight:700}
+.mb.pp:active{background:#cfd4da}
+#mConn{flex:1;min-height:60px;border-radius:18px;background:var(--ink);color:#111;font-weight:700;font-size:17px}
+#swipe{position:absolute;inset:0;display:grid;place-items:center;font:800 26px/1 "Inter Tight",system-ui,sans-serif;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+#swipe.on{opacity:1}
 </style>
 <section id="mus">
+ <div class="mtop">
   <a id="art" href="spotify:" aria-label="Abrir Spotify"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></a>
-  <a id="mt" href="spotify:"><b id="mTit">Spotify</b><span id="mArt">Conecta tu cuenta para ver qué suena</span><span id="mbar"><span id="mfill" style="display:block"></span></span></a>
-  <button id="mConn" type="button">Conectar</button>
-  <button id="mPrev" class="mb" type="button" aria-label="Canción anterior" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
-  <button id="mPlay" class="mb pp" type="button" aria-label="Reproducir o pausar" hidden><svg id="icPlay" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><svg id="icPause" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
-  <button id="mNext" class="mb" type="button" aria-label="Siguiente canción" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg></button>
+  <a id="mt" href="spotify:"><b id="mTit">Spotify</b><span id="mArt">Conecta tu cuenta para ver qué suena</span><span id="mbar"><span id="mfill"></span></span></a>
+ </div>
+ <div class="mctl">
+  <button id="mConn" type="button">Conectar Spotify</button>
+  <button id="mPrev" class="mb" type="button" aria-label="Canción anterior" hidden><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
+  <button id="mPlay" class="mb pp" type="button" aria-label="Reproducir o pausar" hidden><svg id="icPlay" viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><svg id="icPause" viewBox="0 0 24 24" width="32" height="32" fill="currentColor" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  <button id="mNext" class="mb" type="button" aria-label="Siguiente canción" hidden><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg></button>
+ </div>
+ <div id="swipe" aria-hidden="true"></div>
 </section>
 
 <style>
@@ -180,6 +189,16 @@ input,select{width:100%;font:16px Inter,-apple-system,system-ui,sans-serif;color
 .inc span{display:block;color:var(--mute);font-size:14px}
 .inc em{margin-left:auto;font-style:normal;font-weight:600;white-space:nowrap;text-align:right}
 .inc em small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.photo #spd:not(.over),.photo #mus,.photo .d,.photo .f,.photo #parked,.photo #gear,.photo #alert.l0{background:rgba(8,9,11,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.photo .add{background:rgba(8,9,11,.35)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border-radius:22px;background:var(--pan2);border:1px solid var(--line);font-size:15px}
+.chip i{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+.chip.sel{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
+.filebtn{display:grid;place-items:center;flex:1;min-height:46px;margin:0;border-radius:12px;background:var(--pan2);border:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+input[type=range]{padding:0;min-height:44px;background:none;border:0;accent-color:#fff}
+input[type=color]{padding:4px;height:46px}
 </style>
 <div id="start" class="cover">
   <div class="box">
@@ -209,6 +228,14 @@ input,select{width:100%;font:16px Inter,-apple-system,system-ui,sans-serif;color
     <label for="tt">Clave de TomTom (atascos y tiempo a tus destinos)</label>
     <div class="inrow"><input id="tt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega tu clave"><button type="button" class="here" id="ttPaste">Pegar</button></div>
     <p class="note">Se guarda solo en este móvil. Sin clave verás solo los avisos de la DGT.</p>
+    <h3 id="hBg">Fondo</h3>
+    <div id="bgC" class="chips"></div>
+    <label for="bgCol">Otro color</label>
+    <input id="bgCol" type="color" value="#0a0b0d">
+    <label>Foto de fondo</label>
+    <div class="inrow"><label class="filebtn" for="bgImg">Elegir foto</label><input id="bgImg" class="vh" type="file" accept="image/*"><button type="button" class="here" id="bgDel">Quitar</button></div>
+    <div id="bgDimW"><label for="bgDim">Oscurecer la foto</label><input id="bgDim" type="range" min="0" max="0.85" step="0.05"></div>
+    <p class="note">El fondo cambia al momento.</p>
     <h3>Velocidad</h3>
     <label for="tol">Poner la velocidad en rojo cuando…</label>
     <select id="tol"><option value="0">pase el límite</option><option value="5">vaya 5 km/h por encima</option><option value="10">vaya 10 km/h por encima</option></select>
@@ -251,7 +278,7 @@ const isLL=a=>/^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(a);
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 
 /* ---------- datos guardados en el móvil ---------- */
-const blank=()=>({dest:[0,1,2,3].map(()=>({n:'',a:''})),fav:[0,1,2,3].map(()=>({n:'',t:''})),sp:'',tol:0,park:null,tt:'',spt:null});
+const blank=()=>({dest:[0,1,2,3].map(()=>({n:'',a:''})),fav:[0,1,2,3].map(()=>({n:'',t:''})),sp:'',tol:0,park:null,tt:'',spt:null,bgc:'#0a0b0d',bgd:.45});
 let S=blank();
 try{
   const s=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -274,7 +301,8 @@ function toast(msg,act){
     if(act.href)b.href=act.href;else{b.type='button';b.addEventListener('click',()=>{act.fn();t.hidden=true})}
     t.append(b);
   }
-  t.style.top=Math.max(16,$('spd').getBoundingClientRect().bottom-70)+'px';
+  const cov=[...document.querySelectorAll('.cover')].some(c=>!c.hidden);
+  t.style.top=(cov?innerHeight-130:Math.max(16,$('spd').getBoundingClientRect().bottom-70))+'px';
   t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},act?7000:3500);
 }
 
@@ -725,6 +753,65 @@ $('unpark').addEventListener('click',()=>{
   toast('Aparcamiento borrado',{label:'Deshacer',fn:()=>{S.park=old;save();showPark()}});
 });
 
+/* ---------- fondo personalizable ---------- */
+const BGKEY='panelCoche.bg';
+const BGS=[['Negro','#0a0b0d'],['Azul noche','#0b1426'],['Bosque','#0b1a12'],['Granate','#1f0a0e'],['Morado','#170d26'],['Grafito','#1b1d22']];
+const okCol=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+function bgImg(){try{return localStorage.getItem(BGKEY)}catch(e){return null}}
+function applyBg(){
+  const c=okCol(S.bgc)?S.bgc:'#0a0b0d',img=bgImg(),b=document.body;
+  document.documentElement.style.setProperty('--bg',c);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c;
+  if(img&&/^data:image\//.test(img)){
+    const d=Math.min(.85,Math.max(0,+S.bgd||0));
+    b.style.backgroundImage=`linear-gradient(rgba(0,0,0,${d}),rgba(0,0,0,${d})),url("${img}")`;b.classList.add('photo');
+  }else{b.style.backgroundImage='';b.classList.remove('photo')}
+}
+function bgUI(){
+  $('bgC').innerHTML=BGS.map(([n,c])=>`<button type="button" class="chip${S.bgc===c?' sel':''}" data-c="${c}"><i style="background:${c}"></i>${n}</button>`).join('');
+  $('bgCol').value=okCol(S.bgc)?S.bgc:'#0a0b0d';
+  $('bgDim').value=String(S.bgd);
+  const has=!!bgImg();$('bgDel').hidden=!has;$('bgDimW').hidden=!has;
+}
+function setBg(c){if(!okCol(c))return;S.bgc=c.toLowerCase();save();applyBg();bgUI()}
+$('bgC').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setBg(b.dataset.c)});
+$('bgCol').addEventListener('input',e=>setBg(e.target.value));
+$('bgDim').addEventListener('input',e=>{S.bgd=+e.target.value;save();applyBg()});
+$('bgDel').addEventListener('click',()=>{try{localStorage.removeItem(BGKEY)}catch(e){}applyBg();bgUI();toast('Foto quitada')});
+$('bgImg').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!f)return;
+  const url=URL.createObjectURL(f);
+  try{
+    const im=new Image();
+    await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=url});
+    const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));
+    const cv=document.createElement('canvas');
+    cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    localStorage.setItem(BGKEY,cv.toDataURL('image/jpeg',.78));
+    applyBg();bgUI();toast('Fondo cambiado');
+  }catch(err){toast('No se pudo usar esa foto')}
+  finally{URL.revokeObjectURL(url)}
+});
+
+/* ---------- deslizar sobre la música para cambiar de canción ---------- */
+{
+  let sx=0,sy=0,st=0,ft=null;
+  const m=$('mus');
+  m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+  m.addEventListener('touchend',e=>{
+    const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(!(S.spt&&S.spt.rt)||Date.now()-st>800||Math.abs(dx)<60||Math.abs(dy)>50)return;
+    e.preventDefault();
+    const next=dx<0,s=$('swipe');
+    s.textContent=next?'Siguiente ›':'‹ Anterior';
+    s.classList.add('on');clearTimeout(ft);ft=setTimeout(()=>s.classList.remove('on'),700);
+    spCmd('POST',next?'/me/player/next':'/me/player/previous');
+  });
+}
+
 /* ---------- ajustes ---------- */
 const PH=['Casa','Trabajo','Gimnasio','Playa'],PF=['Mamá','Papá','Pareja','Amiga'];
 function spStatus(){$('spS').innerHTML=S.spt&&S.spt.rt?'Estado: <b>conectado</b>':'Estado: sin conectar. Necesita Spotify Premium.';$('spX').hidden=!(S.spt&&S.spt.rt)}
@@ -732,7 +819,7 @@ function openCfg(sec){
   $('cfgD').innerHTML=S.dest.map((d,i)=>`<fieldset><legend>Destino ${i+1}</legend><label for="dn${i}">Nombre</label><input id="dn${i}" autocomplete="off" maxlength="20" placeholder="Por ejemplo: ${PH[i]}" value="${esc(d.n)}"><label for="da${i}">Dirección o lugar</label><div class="inrow"><input id="da${i}" autocomplete="off" placeholder="Calle y pueblo, o nombre del sitio" value="${esc(d.a)}"><button type="button" class="here" data-i="${i}">Aquí</button></div></fieldset>`).join('');
   $('cfgF').innerHTML=S.fav.map((f,i)=>`<fieldset><legend>Favorito ${i+1}</legend><label for="fn${i}">Nombre</label><input id="fn${i}" autocomplete="off" maxlength="16" placeholder="Por ejemplo: ${PF[i]}" value="${esc(f.n)}"><label for="ft${i}">Teléfono</label><input id="ft${i}" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" value="${esc(f.t)}"></fieldset>`).join('');
   $('sp').value=S.sp;$('tt').value=S.tt;$('tol').value=String(S.tol);$('spc').value='';
-  spStatus();
+  spStatus();bgUI();
   $('sheet').hidden=false;$('sheet').scrollTop=0;
   if(sec&&$(sec))$(sec).scrollIntoView({block:'start'});
 }
@@ -769,7 +856,7 @@ $('gear').addEventListener('click',()=>openCfg());
 $('go2').addEventListener('click',()=>openCfg());
 $('go').addEventListener('click',()=>{started=true;$('start').hidden=true;awake();startGPS();apply(null);dgt();spPoll()});
 
-renderDest();renderFav();spLinks();showMus();showPark();wakeUI();spPoll();
+applyBg();renderDest();renderFav();spLinks();showMus();showPark();wakeUI();spPoll();
 }
 </script>
 </body>
